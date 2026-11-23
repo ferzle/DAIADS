@@ -121,3 +121,27 @@ for (const route of demoRoutes) {
     }
   });
 }
+
+test('Horspool generation enables stepping controls', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('?path=Demos%2FSpace-Time%20Tradeoff%2FHorspool%20Demo');
+  await waitForDAIADS(page);
+
+  const demoFrame = page.frames().find(frame =>
+    frame.url().includes('/Content/Demos/Space-Time%20Tradeoff/Horspool%20Demo.html')
+  );
+  expect(demoFrame, 'Horspool demo frame was not loaded').toBeTruthy();
+
+  const previous = demoFrame.locator('#prev');
+  const next = demoFrame.locator('#next');
+  const description = demoFrame.locator('#description');
+
+  await expect(previous).toBeDisabled();
+  await expect(next).toBeEnabled();
+  await next.click();
+  await expect(previous).toBeEnabled();
+  await expect(description).toHaveText('Building shift table...');
+  expect(pageErrors).toEqual([]);
+});
