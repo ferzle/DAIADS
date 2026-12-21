@@ -145,9 +145,12 @@ ol.code-list > li > pre {
   <p>
     Big-O notation is a way to describe how the amount of work grows as the input size
     grows. It does not usually describe the exact number of operations. Instead, it gives
-    a broad category of growth. For example, saying that an algorithm is \(O(n)\) means
-    that its work grows roughly in proportion to the input size. If the input is twice as
-    large, we expect the work to be about twice as large, ignoring lower-level details.
+    a broad category of growth. Strictly speaking, Big-O gives an <strong>upper bound</strong>:
+    saying that an algorithm is \(O(n)\) means that its work grows <em>no faster than</em>
+    the input size, ignoring constant factors. In practice, we almost always give the
+    simplest and smallest Big-O bound we can justify, so "\(O(n)\)" usually suggests that
+    the work grows roughly in proportion to the input size. If the input is twice as large,
+    we expect the work to be at most about twice as large, ignoring lower-level details.
   </p>
 
   <p>
@@ -166,6 +169,105 @@ ol.code-list > li > pre {
     implementation details can still matter in practice, especially for small inputs.
     Big-O notation is a tool for understanding long-term growth, not a replacement for
     careful implementation or testing.
+  </p>
+</section>
+
+<section id="big-theta-informal" section-title="Informal Big-Theta Notation">
+  <h2>Informal Big-Theta Notation</h2>
+  <p>
+    Because Big-O is an upper bound, a Big-O statement can be true without being very
+    informative. Sequential search never examines more than \(n\) items, so it is
+    \(O(n)\). It is also true that it never does more than \(n^2\) work, so it is
+    technically \(O(n^2)\) as well. That second statement is correct, but it is a poor
+    description: it makes the algorithm sound much slower than it really is.
+  </p>
+  <p>
+    <strong>Big-Theta notation</strong>, written with the Greek letter \(\Theta\)
+    (theta), is used when we want to say that a growth rate is exactly right, not just an
+    upper limit. Informally, saying that the work is \(\Theta(n)\) means that the work
+    grows <em>like</em> \(n\): no faster than \(n\) and no slower than \(n\), once we
+    ignore constant factors and lower-order terms. You can think of Big-O as "at most this
+    fast" and Big-Theta as "exactly this fast."
+  </p>
+  <div class="evaluate-box">
+    <p class="box-title"><strong>Watch Out: Big-O Is Often Used to Mean Big-Theta</strong></p>
+    <p>
+      Many people, including programmers, documentation writers, and some textbooks, write
+      Big-O when what they really mean is Big-Theta. When someone says "merge sort is
+      \(O(n \log n)\)," they almost always mean that its running time grows
+      <em>like</em> \(n \log n\), not merely that \(n \log n\) is some upper limit.
+      This page does the same thing in places: the Big-O column in the
+      <em>Common Growth Rates</em> table below names each growth rate in this everyday sense.
+    </p>
+    <p>
+      Use context to decide which meaning is intended. If a writer is describing how fast
+      something grows and gives the simplest, smallest bound that fits, they probably mean
+      Big-Theta. If they are stating a guarantee, such as "this never takes more than
+      \(O(n^2)\) time," or if the best and worst cases differ, the upper-bound meaning of
+      Big-O is more likely. In your own work, write \(\Theta\) when you mean "grows like"
+      and you know the growth exactly, and use \(O\) when you mean "grows no faster than."
+    </p>
+  </div>
+  <p>
+    The simplification rules are the same as for Big-O. An algorithm that always performs
+    \(5n + 20\) operations does \(\Theta(n)\) work, and an algorithm that always performs
+    \(3n^2 + 10n + 50\) operations does \(\Theta(n^2)\) work. In both cases we keep the
+    dominant term and drop its constant. The difference is in what we are claiming. For
+    \(3n^2 + 10n + 50\), the statements \(O(n^2)\), \(O(n^3)\), and \(O(2^n)\) are all
+    true, but only \(\Theta(n^2)\) is correct among the Big-Theta statements, because the
+    work really does grow like \(n^2\).
+  </p>
+  <table class="example-table left-align">
+    <thead>
+      <tr>
+        <th>Exact amount of work</th>
+        <th>Simplest Big-O</th>
+        <th>Big-Theta</th>
+        <th>Also true, but not as useful</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>\(5n + 20\)</td>
+        <td>\(O(n)\)</td>
+        <td>\(\Theta(n)\)</td>
+        <td>\(O(n^2)\), \(O(n \log n)\)</td>
+      </tr>
+      <tr>
+        <td>\(3n^2 + 10n + 50\)</td>
+        <td>\(O(n^2)\)</td>
+        <td>\(\Theta(n^2)\)</td>
+        <td>\(O(n^3)\), \(O(2^n)\)</td>
+      </tr>
+      <tr>
+        <td>\(4\log_2 n + 7\)</td>
+        <td>\(O(\log n)\)</td>
+        <td>\(\Theta(\log n)\)</td>
+        <td>\(O(n)\)</td>
+      </tr>
+      <tr>
+        <td>\(12\)</td>
+        <td>\(O(1)\)</td>
+        <td>\(\Theta(1)\)</td>
+        <td>\(O(n)\), \(O(\log n)\)</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    Big-Theta is most useful when the amount of work is pinned down for a particular
+    situation. For example, finding the maximum value in an array always examines every
+    item, so its running time is \(\Theta(n)\) for every input of size \(n\). For
+    algorithms whose work depends on the particular input, we usually attach Big-Theta to
+    a specific case: the best-case running time is \(\Theta(\ldots)\), or the worst-case
+    running time is \(\Theta(\ldots)\). We will see this with sequential search in the
+    sample analyses below.
+  </p>
+  <p>
+    You will see both notations throughout the rest of this book. When you see
+    \(\Theta\), read it as "grows like." When you see \(O\), read it as "grows no faster
+    than," keeping in mind that writers usually choose the smallest Big-O bound they can
+    justify. The <strong>Analysis</strong> section gives the formal definitions of both
+    notations.
   </p>
 </section>
 
@@ -464,6 +566,8 @@ for (int i = 1; i &lt; a.length; i++) {
     and continues through the end of the array, so it runs \(n-1\) times. Each iteration
     does a constant amount of work: it compares <code>a[i]</code> with <code>max</code>,
     and sometimes updates <code>max</code>. Therefore, the running time is \(O(n)\).
+    In fact, the loop runs exactly \(n-1\) times no matter what values are in the array,
+    so we can say more: the running time is \(\Theta(n)\) for every input.
     The code uses only a few variables besides the input array, so the extra space is \(O(1)\).
   </p>
   </div>
@@ -485,10 +589,18 @@ for (int i = 1; i &lt; a.length; i++) {
   <p>
     The amount of work depends on where the target appears. In the best case, the target
     is at index 0, so the method finds it after one comparison. The best-case time is
-    \(O(1)\). In the worst case, the target is at the last position or does not appear at all,
-    so the loop examines all \(n\) items. The worst-case time is \(O(n)\). If the target is
+    \(\Theta(1)\). In the worst case, the target is at the last position or does not appear at all,
+    so the loop examines all \(n\) items. The worst-case time is \(\Theta(n)\). If the target is
     equally likely to appear at any position, the method examines about half the array on
-    average, which is still \(O(n)\). The extra space is \(O(1)\).
+    average, which is still \(\Theta(n)\). The extra space is \(O(1)\).
+  </p>
+  <p>
+    Notice what we can and cannot say about sequential search as a whole. It is correct to
+    say that sequential search is \(O(n)\), because no input of size \(n\) makes it do
+    more than linear work. It is <em>not</em> correct to say that sequential search is
+    \(\Theta(n)\) on every input, because some inputs finish after a single comparison.
+    That is why Big-Theta statements about algorithms like this one usually name a case:
+    the best case is \(\Theta(1)\), and the worst case is \(\Theta(n)\).
   </p>
   </div>
 
@@ -545,7 +657,10 @@ for (int i = 1; i &lt; a.length; i++) {
 <p>
   The exact number of comparisons is \(\frac{n(n-1)}{2}\), which is
   \(\frac{1}{2}n^2 - \frac{1}{2}n\). Since Big-O notation keeps the dominant term and
-  ignores constant factors, the worst-case running time is \(O(n^2)\). The method uses
+  ignores constant factors, the worst-case running time is \(O(n^2)\). Because we found
+  the exact worst-case count, we can also say that the worst-case running time is
+  \(\Theta(n^2)\). (The best case is very different: if <code>a[0]</code> equals
+  <code>a[1]</code>, the method returns after one comparison.) The method uses
   only a few variables besides the input array, so the extra space is \(O(1)\).
 </p>
 </div>
@@ -578,8 +693,9 @@ for (int i = 1; i &lt; a.length; i++) {
     \(\log_2 n\) iterations, the value has been reduced to 1.
   </p>
   <p>
-    Therefore, the running time is \(O(\log n)\). The base of the logarithm does not
-    matter for Big-O notation, so we usually write \(O(\log n)\) instead of
+    Therefore, the running time is \(O(\log n)\). Since the loop always runs about
+    \(\log_2 n\) times, it is also \(\Theta(\log n)\). The base of the logarithm does not
+    matter for Big-O or Big-Theta notation, so we usually write \(O(\log n)\) instead of
     \(O(\log_2 n)\). The extra space is \(O(1)\), since the loop only changes the value
     of \(n\) and does not create a new data structure.
   </p>
@@ -599,7 +715,8 @@ for (int i = 1; i &lt; a.length; i++) {
   <p>
     For each of the \(n\) values of <code>i</code>, the inner loop runs 6 times. The inner
     statement therefore runs \(6n\) times. Since Big-O notation ignores constant factors,
-    the running time is \(O(n)\), not \(O(n^2)\).
+    the running time is \(O(n)\), not \(O(n^2)\). Because the count is exactly \(6n\),
+    the running time is also \(\Theta(n)\).
   </p>
   </div>
 
@@ -670,6 +787,17 @@ for (int i = 1; i &lt; a.length; i++) {
       but the actual bound depends on how many times each loop runs.
     </li>
     <li>
+      <strong>Using Big-Theta without naming a case:</strong> If an algorithm's work depends
+      on the input, a single Big-Theta bound usually does not describe every input. Say
+      "the worst case is \(\Theta(n)\)" rather than "the algorithm is \(\Theta(n)\)"
+      unless the work really is the same for all inputs of size \(n\).
+    </li>
+    <li>
+      <strong>Giving a true but loose Big-O bound:</strong> Saying that finding the maximum
+      is \(O(n^2)\) is technically true, but it is not a useful answer. Give the simplest,
+      smallest bound you can justify, or a Big-Theta bound when you know the exact growth.
+    </li>
+    <li>
       <strong>Saying "average case" without assumptions:</strong> Average-case analysis
       needs a clear statement about which inputs are possible and how likely they are.
     </li>
@@ -698,7 +826,10 @@ for (int i = 1; i &lt; a.length; i++) {
     constant factors and lower-order terms so we can focus on the dominant pattern.
     Common growth rates include constant, logarithmic, linear, linearithmic, quadratic,
     exponential, and factorial growth. In general, slower-growing running times scale
-    better to large inputs.
+    better to large inputs. Big-O is an upper bound ("grows no faster than"), while
+    Big-Theta says that the work grows exactly like a given function ("grows like"),
+    again ignoring constants and lower-order terms. Keep in mind that many people write
+    Big-O when they really mean Big-Theta, so use context to tell which is intended.
   </p>
   <p>
     We also considered best-case, worst-case, and average-case analysis, along with
@@ -709,7 +840,7 @@ for (int i = 1; i &lt; a.length; i++) {
   </p>
   <p>
     This page introduced these ideas informally. Later, the <strong>Analysis</strong> section
-    develops them more carefully, including formal asymptotic notation, more detailed
+    develops them more carefully, including formal definitions of Big-O and Big-Theta, more detailed
     analysis of iterative algorithms, summations, recurrence relations, and recursive
     algorithm analysis. Depending on the course or context, you may read that section
     later. You are also welcome to read it sooner if you want a deeper treatment of
@@ -738,6 +869,10 @@ for (int i = 1; i &lt; a.length; i++) {
     <li>
       <strong>Ignoring details:</strong> Why do we usually ignore constant factors and
       lower-order terms in Big-O notation?
+    </li>
+    <li>
+      <strong>Big-O vs. Big-Theta:</strong> Finding the maximum value in an array is both
+      \(O(n)\) and \(O(n^2)\). Is it \(\Theta(n)\), \(\Theta(n^2)\), or both? Explain.
     </li>
    <li>
     <strong>Growth rates:</strong> Which usually scales better for large inputs:
@@ -795,6 +930,12 @@ for (int i = 1; i &lt; a.length; i++) {
         Big-O notation is meant to describe the dominant growth pattern for large inputs.
         For example, \(3n^2 + 10n + 50\) is described as \(O(n^2)\) because the \(n^2\)
         term dominates as \(n\) grows.
+      </li>
+      <li>
+        <strong>Answer:</strong> It is \(\Theta(n)\) but not \(\Theta(n^2)\). The loop
+        always runs \(n-1\) times, so the work grows like \(n\). Saying it is
+        \(O(n^2)\) is true because \(n^2\) is an upper bound, but the work does not grow
+        like \(n^2\), so \(\Theta(n^2)\) is false.
       </li>
       <li>
         <strong>Answer:</strong> An \(O(n)\) algorithm usually scales better for large
@@ -1131,6 +1272,19 @@ return false;</code></pre>
         <li>\(8m n + 20m + 20n\)</li>
         <li>\(12n \log n + 4n^2 + 90n\)</li>
         <li>\(7n! + 3 \cdot 2^n + 20n^4\)</li>
+      </ol>
+    </li>
+
+    <li>
+      <strong>True Bounds and Useful Bounds:</strong> An algorithm always performs exactly
+      \(4n^2 + 9n + 3\) operations on inputs of size \(n\). For each statement, say whether
+      it is true or false, and briefly explain.
+      <ol type="a">
+        <li>The running time is \(O(n^2)\).</li>
+        <li>The running time is \(O(n^3)\).</li>
+        <li>The running time is \(O(n)\).</li>
+        <li>The running time is \(\Theta(n^2)\).</li>
+        <li>The running time is \(\Theta(n^3)\).</li>
       </ol>
     </li>
 
