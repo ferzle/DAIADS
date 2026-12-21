@@ -286,31 +286,130 @@ def merge(left, right):
  
 </section><section id="timespace-analysis" section-title="Time/Space Analysis">
 <h2>Time/Space Analysis</h2>
-<div class="section">
-  
-  <p><strong>Time Complexity:</strong>
-  Let \(T(n)\) be the time (number of basic operations) required by Merge Sort to sort an array of length <code>n</code>.  
+
+<p>
+  The overview below explains where the running time of Merge Sort comes from by counting the
+  work done at each level of the recursion. The
+  <a href="#detailed-analysis">Detailed Analysis</a> reaches the same answer using a recurrence relation.
+</p>
+
+<section id="analysis-overview" section-title="Overview">
+<h3>Overview</h3>
+
+<p>
+  Merge Sort does almost all of its work in the merge step. Merging two sorted halves that contain
+  a total of \(m\) elements takes \(\Theta(m)\) time, since each element is copied once and each
+  comparison places one element. Dividing an array in half only requires computing the midpoint,
+  which takes constant time.
+</p>
+
+<p>
+  Think of the recursive calls as being arranged in <em>levels</em>. At the top level there is one call
+  on the whole array of \(n\) elements. It makes two calls on subarrays of about \(n/2\) elements, which
+  make four calls on subarrays of about \(n/4\) elements, and so on, until the subarrays have size 1.
+</p>
+
+<table class="example-table left-align">
+  <thead>
+    <tr>
+      <th>Level</th>
+      <th>Number of subarrays</th>
+      <th>Size of each subarray</th>
+      <th>Total merge work on this level</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>0</td><td>\(1\)</td><td>\(n\)</td><td>\(n\)</td></tr>
+    <tr><td>1</td><td>\(2\)</td><td>\(n/2\)</td><td>\(2 \cdot n/2 = n\)</td></tr>
+    <tr><td>2</td><td>\(4\)</td><td>\(n/4\)</td><td>\(4 \cdot n/4 = n\)</td></tr>
+    <tr><td>\(\vdots\)</td><td>\(\vdots\)</td><td>\(\vdots\)</td><td>\(\vdots\)</td></tr>
+    <tr><td>\(k\)</td><td>\(2^k\)</td><td>\(n/2^k\)</td><td>\(2^k \cdot n/2^k = n\)</td></tr>
+  </tbody>
+</table>
+
+<p>
+  Every level merges a total of \(n\) elements, so every level does \(\Theta(n)\) work.
+  The number of levels is the number of times \(n\) can be cut in half before reaching 1, which is
+  about \(\log_2 n\). Therefore the total running time is
+  \[
+    (\text{number of levels}) \times (\text{work per level}) \;=\; \Theta(\log n) \cdot \Theta(n) \;=\; \Theta(n \log n).
+  \]
+</p>
+
+<div class="example-box">
+  <strong class="example-title">Example: Sorting 8 Elements</strong>
+  <p>
+    With \(n = 8\), the subarray sizes on the successive levels are 8, then 4 and 4, then 2, 2, 2, and 2,
+    and finally eight subarrays of size 1. The merges happen on the three levels above the bottom:
+    four merges producing subarrays of size 2, two merges producing subarrays of size 4, and one merge
+    producing the sorted array of size 8. Each of those three levels moves all 8 elements, for a total
+    of \(3 \cdot 8 = 24 = 8 \log_2 8\) element moves.
+  </p>
+</div>
+
+<p>
+  Notice that none of this depends on the initial order of the elements: Merge Sort always splits
+  the array in half and always merges every element on every level. Thus its best, average, and worst
+  cases are all \(\Theta(n \log n)\), and Merge Sort takes a predictable amount of time to sort any
+  array of a given size.
+</p>
+</section>
+
+<section id="analysis-space" section-title="Space">
+<h3>Space</h3>
+
+<p>Merge Sort requires two types of extra space:</p>
+
+<ul>
+  <li>
+    <strong>Auxiliary arrays:</strong>
+    At each merge step, temporary storage of total size \(n\) is allocated to hold the two halves before copying back, for \(\Theta(n)\) extra space.
+  </li>
+  <li>
+    <strong>Recursion stack:</strong>
+    The recursion depth reaches \(\lceil \log_{2} n\rceil\),
+	consuming \(\Theta(\log n)\) stack frames, each of constant size.
+  </li>
+</ul>
+
+<p>
+  Thus, overall the space complexity is \(\Theta(\log n\;+\;n)\;=\;\Theta(n)\).
+</p>
+</section>
+
+<section id="detailed-analysis" section-title="Detailed Analysis">
+<h3>Detailed Analysis</h3>
+
+<p>
+  This section analyzes Merge Sort using a recurrence relation. See
+  <a href="?path=Analysis/Analyzing%20Recursive%20Algorithms">Analyzing Recursive Algorithms</a>
+  for more on setting up and solving recurrence relations.
+  If that section has not been assigned in your course, you can probably safely skip this one.
+</p>
+
+<p>
+  Let \(T(n)\) be the time (number of basic operations) required by Merge Sort to sort an array of length <code>n</code>.
   We can break each call into three parts:
 </p>
 
 <ol class="spaced">
   <li>
-    <strong>Divide:</strong>  
-    Compute the midpoint and split the array into two halves of size roughly \(n/2\).  
+    <strong>Divide:</strong>
+    Compute the midpoint and split the array into two halves of size roughly \(n/2\).
     This takes constant time, say \(\alpha\).
   </li>
   <li>
-    <strong>Conquer (recursive calls):</strong>  
-    Recursively call Merge Sort on each half.  
-	Each half has size \(\lfloor n/2\rfloor\) or \(\lceil n/2\rceil\), 
-	but for simplicity we write it as two calls of size \(n/2\). 
+    <strong>Conquer (recursive calls):</strong>
+    Recursively call Merge Sort on each half.
+	Each half has size \(\lfloor n/2\rfloor\) or \(\lceil n/2\rceil\),
+	but for simplicity we write it as two calls of size \(n/2\).
     Since \(T(n)\) is the time to sort an array of size \(n\), it takes \(T(n/2)\) time
-    to sort an array of size \(n/2\). Thus, the two recursive calls take	
+    to sort an array of size \(n/2\). Thus, the two recursive calls take
     \(2\,T(n/2)\) time.
   </li>
   <li>
-    <strong>Combine (merge):</strong>  
-    Merge the two sorted halves back together with a single left-to-right sweep, comparing elements and copying them into a result.  
+    <strong>Combine (merge):</strong>
+    Merge the two sorted halves back together with a single left-to-right sweep, comparing elements and copying them into a result.
     This takes \(\beta\,n\) time (for some constant \(\beta\)).
   </li>
 </ol>
@@ -335,35 +434,31 @@ def merge(left, right):
 </p>
 
 <p>
-  There are various ways of solving this recurrence relation
-  (backward substitution, forward substitution, Master Theorem) that all
-  give us \[T(n)=\Theta(n\log n).\]
+  <strong>Solving by backward substitution.</strong>
+  To keep the algebra simple, assume \(n = 2^k\) for some integer \(k\), so that every subarray splits
+  exactly in half. Repeatedly substituting the recurrence into itself gives
+  \[
+    \begin{aligned}
+      T(n) &= 2\,T(n/2) + n \\
+           &= 2\bigl(2\,T(n/4) + n/2\bigr) + n \;=\; 4\,T(n/4) + 2n \\
+           &= 4\bigl(2\,T(n/8) + n/4\bigr) + 2n \;=\; 8\,T(n/8) + 3n \\
+           &\;\;\vdots \\
+           &= 2^i\,T(n/2^i) + i\,n.
+    \end{aligned}
+  \]
+  The base case is reached when \(n/2^i = 1\), that is, when \(i = k = \log_2 n\). Substituting,
+  \[
+    T(n) \;=\; 2^k\,T(1) + k\,n \;=\; n + n\log_2 n \;=\; \Theta(n \log n).
+  \]
 </p>
-<p>
-Notice that the complexity does not depend on the initial order of elements.
-Thus, Merge Sort takes a predictable amount of time to sort any array of a given size.
-</p>
-
-<p><strong>Space Complexity:</strong>  
-   Merge Sort requires two types of extra space:</p>
-
-<ul>
-  <li>
-    <strong>Auxiliary arrays:</strong>  
-    At each merge step, temporary storage of total size \(n\) is allocated to hold the two halves before copying back, for \(\Theta(n)\) extra space.
-  </li>
-  <li>
-    <strong>Recursion stack:</strong>  
-    The recursion depth reaches \(\lceil \log_{2} n\rceil\), 
-	consuming \(\Theta(\log n)\) stack frames, each of constant size.
-  </li>
-</ul>
 
 <p>
-  Thus, overall the space complexity is \(\Theta(\log n\;+\;n)\;=\;\Theta(n)\).
+  <strong>Solving with the Master Theorem.</strong>
+  The recurrence has the form \(T(n) = a\,T(n/b) + \Theta(n^d)\) with \(a = 2\), \(b = 2\), and \(d = 1\).
+  Since \(a = b^d\) (\(2 = 2^1\)), the second case of the Master Theorem gives
+  \(T(n) = \Theta(n^d \log n) = \Theta(n \log n)\), which agrees with the result above.
 </p>
-
-</div>
+</section>
 
 </section><section id="variationsimprovements" section-title="Variations/Improvements">
 <h2>Variations/Improvements</h2>

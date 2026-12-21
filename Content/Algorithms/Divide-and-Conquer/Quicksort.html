@@ -216,35 +216,146 @@ def partition(A, lo, hi):
 </section><section id="timespace-analysis" section-title="Time/Space Analysis">
 <h2>Time/Space Analysis</h2>
 
-  <p>
-  <b>Time Complexity</b>
-  Define \(T(n)\) as the running time required to sort an array of size \(n\) using Quicksort.
-  As we saw in the <a class="problem" href="?path=Algorithms/Decrease-and-Conquer/Hoare Partition">Hoare's Partition</a>
-  section, the partitioning procedure requires \(O(n)\) time.
-  
-  <section id="bestcase" section-title="Best Case">
-    <h3>Best Case</h3>
- In the best case, each pivot divides the array into two subarrays of size 
-  approximately \(\tfrac{n}{2}\), the recursive calls to Quicksort will take 
-  \(2\,T\!\bigl(\tfrac{n}{2}\bigr)\) time.
-  Therefore, the total running time satisfies the recurrence relation
+<p>
+  The overview below explains the best, worst, and average cases of Quicksort by counting the
+  work done at each level of the recursion. The
+  <a href="#detailed-analysis">Detailed Analysis</a> treats the same cases using recurrence relations,
+  including a proof of the average-case bound.
+</p>
+
+<section id="analysis-overview" section-title="Overview">
+<h3>Overview</h3>
+
+<p>
+  Almost all of the work in Quicksort is done by partitioning. As we saw in the
+  <a class="problem" href="?path=Algorithms/Decrease-and-Conquer/Hoare Partition">Hoare's Partition</a>
+  section, partitioning a subarray of \(m\) elements takes \(\Theta(m)\) time.
+  Unlike Merge Sort, Quicksort does not always split the array in half. The sizes of the two
+  pieces depend on where the pivot ends up, and that is what makes the running time vary.
+</p>
+
+<h4>Best Case</h4>
+<p>
+  In the best case, the pivot ends up in the middle every time, so each partition splits its subarray into
+  two pieces of about half the size. The recursion then looks just like Merge Sort's
+  (see the analysis on the <a class="problem" href="?path=Algorithms/Divide-and-Conquer/Merge Sort">Merge Sort</a> page):
+  there are about \(\log_2 n\) levels, and the subarrays on any one level contain at most \(n\) elements
+  in total, so partitioning them takes \(\Theta(n)\) time per level. The total is
+  \(\Theta(\log n) \cdot \Theta(n) = \Theta(n \log n)\).
+</p>
+
+<h4>Worst Case</h4>
+<p>
+  In the worst case, the pivot is the smallest or largest element every time, so one piece is empty and the
+  other contains all of the remaining elements. The subarrays that get partitioned then have sizes
+  \(n, n-1, n-2, \ldots, 2\), and the total work is proportional to
   \[
-    T(n) \;=\; 2\,T\!\bigl(\tfrac{n}{2}\bigr) \;+\; O(n).
+    n + (n-1) + (n-2) + \cdots + 2 \;=\; \frac{n(n+1)}{2} - 1 \;=\; \Theta(n^2).
   \]
 </p>
+
+<div class="evaluate-box">
+  <p class="box-title"><strong>Watch Out: Sorted Input Is the Worst Case</strong></p>
+  <p>
+    When the pivot is the first element of the subarray, as in the implementation above,
+    an array that is <em>already sorted</em> causes the worst case: the pivot is always the smallest element,
+    so every partition leaves one side empty. An array in reverse order is also a worst case,
+    and so is an array whose elements are all equal. Better pivot choices, such as a random element or the
+    median of three elements, make this much less likely
+    (see <a href="#variationsimprovements">Variations/Improvements</a>).
+  </p>
+</div>
+
+<h4>Average Case</h4>
+<p>
+  If the pivot is chosen at random (or the input is in random order), Quicksort takes \(\Theta(n \log n)\)
+  time on average. Here is the intuition. A pivot does not have to land exactly in the middle to be
+  useful. Suppose a pivot lands anywhere in the middle half of the values, so that neither piece has more
+  than \(3/4\) of the elements. That happens about half the time. Even if <em>every</em> split were only
+  that good, the largest piece would shrink by a factor of \(3/4\) on each level, so there would still be
+  only about \(\log_{4/3} n = \Theta(\log n)\) levels, each doing \(\Theta(n)\) work. Occasional bad
+  splits add more levels, but on average only a constant factor more. The
+  <a href="#averagecase">Average Case</a> part of the Detailed Analysis proves this carefully.
+</p>
+
+<h4>Summary</h4>
+<table class="example-table left-align">
+  <thead>
+    <tr>
+      <th>Case</th>
+      <th>When it happens</th>
+      <th>Time</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Best</td><td>The pivot always lands near the middle</td><td>\(\Theta(n \log n)\)</td></tr>
+    <tr><td>Average</td><td>Random pivots or input in random order</td><td>\(\Theta(n \log n)\)</td></tr>
+    <tr><td>Worst</td><td>The pivot is always the smallest or largest element
+      (for example, sorted input with a first-element pivot)</td><td>\(\Theta(n^2)\)</td></tr>
+  </tbody>
+</table>
+</section>
+
+<section id="analysis-space" section-title="Space">
+<h3>Space</h3>
     <p>
-      By the Master Theorem (with \(a=2\), \(b=2\), and \(f(n)=O(n)\), so that \(d=1\)), 
+	  Each call to Quicksort uses only a constant amount of extra space, so the total space complexity
+	  is proportional to the depth of the deepest recursive call.
+      In the best and average cases
+	  (when the pivot consistently splits the array into two roughly equal halves) the recursive calls
+      in Quicksort form a balanced binary tree. Each call pushes a new frame onto the call stack until a base case (a subarray of
+      size 0 or 1) is reached; at that point the function returns and frames begin popping off the stack. Consequently, the
+      maximum number of simultaneous frames—the call stack depth—equals the height of this recursion tree,
+	  which should be about \(\Theta(\log n)\), yielding a best-case and average-case space complexity of \(\Theta(\log n)\).
+    </p>
+
+    <p>
+      In the worst case (when the pivot is consistently chosen near the smallest or largest element)
+	  the recursive calls
+      in Quicksort form an unbalanced tree with a tree depth that can grow linearly with n,
+	  yielding a worst-case space complexity of \(\Theta(n)\).
+    </p>
+</section>
+
+<section id="detailed-analysis" section-title="Detailed Analysis">
+<h3>Detailed Analysis</h3>
+
+<p>
+  This section analyzes Quicksort using recurrence relations. See
+  <a href="?path=Analysis/Analyzing%20Recursive%20Algorithms">Analyzing Recursive Algorithms</a>
+  for more on setting up and solving recurrence relations.
+  If that section has not been assigned in your course, you can probably safely skip this one.
+</p>
+
+<p>
+  Define \(T(n)\) as the running time required to sort an array of size \(n\) using Quicksort.
+  Recall that the partitioning procedure requires \(\Theta(n)\) time.
+</p>
+
+  <section id="bestcase" section-title="Best Case">
+    <h4>Best Case</h4>
+    <p>
+      In the best case, each pivot divides the array into two subarrays of size
+      approximately \(\tfrac{n}{2}\), so the recursive calls to Quicksort will take
+      \(2\,T\!\bigl(\tfrac{n}{2}\bigr)\) time.
+      Therefore, the total running time satisfies the recurrence relation
+      \[
+        T(n) \;=\; 2\,T\!\bigl(\tfrac{n}{2}\bigr) \;+\; \Theta(n).
+      \]
+    </p>
+    <p>
+      By the Master Theorem (with \(a=2\), \(b=2\), and \(f(n)=\Theta(n)\), so that \(d=1\)),
 	  since \(a = b^d\) (\(2 = 2^1\)), by the second case, we get
     </p>
     <p>
       \[
-        T(n) = O\bigl(n^d \log n\bigr) = O(n \log n).
+        T(n) = \Theta\bigl(n^d \log n\bigr) = \Theta(n \log n).
       \]
     </p>
-    </section>
+  </section>
 
   <section id="worstcase" section-title="Worst Case">
-    <h3>Worst Case</h3>
+    <h4>Worst Case</h4>
     <p>
     In the worst case, the pivot choice is consistently poor (for example, always the smallest or 
     largest element) and one side of the partition is empty and the other has \(n-1\) elements. 
@@ -280,19 +391,20 @@ def partition(A, lo, hi):
 	&= 1 + \frac{(n-1)(n+2)}{2} \\[6pt]
 	&= \frac{2 + (n-1)(n+2)}{2} \\[6pt]
 	&= \frac{n^2 + n}{2} \\[6pt]
-	&= O(n^2).
+	&= \Theta(n^2).
 	\end{aligned}
 	\]
     </p>
     </section>
+
   <section id="averagecase" section-title="Average Case">
-    <h3>Average Case</h3>
+    <h4>Average Case</h4>
   <p>
   Assuming the pivot element is chosen at random, Quicksort has an average case complexity
   of <span class="math">\( \Theta(n \log n) \)</span>. The proof is a bit involved, but
   it is a good example of why you (hopefully) took a discrete mathematics course!
     This proof is based on the one presented in Section 8.4 of
-    <em>Introduction to Algorithms</em> by Cormen, Leiserson, and Rivest.
+    the first edition of <em>Introduction to Algorithms</em> by Cormen, Leiserson, and Rivest (Section 7.4 in later editions, which add Stein as a fourth author).
   </p>
 
   <div class="theorem">
@@ -324,7 +436,7 @@ def partition(A, lo, hi):
     </div>
   </div>
 
-  <p>We will need the following result in order to determine a closed form fo the recurrence relation.</p>
+  <p>We will need the following result in order to determine a closed form for the recurrence relation.</p>
   
   <div class="lemma">
     <p>For any <span class="math">\( n \geq 3 \)</span>:</p>
@@ -392,7 +504,7 @@ def partition(A, lo, hi):
 		</p>
 
 
-      Now, assume \( T(k) \leq a k \log k \,\)  for all  \( \, 2 &lt; k &lt; n \). Then:
+      Let \( C = T(1) \), a constant. Now, assume \( T(k) \leq a k \log k \,\)  for all  \( \, 2 \leq k &lt; n \). Then:
       \[
       \begin{aligned}
         T(n) &= \frac{2}{n} \sum_{k=1}^{n-1} T(k) + \Theta(n) \\
@@ -405,34 +517,14 @@ def partition(A, lo, hi):
       \end{aligned}
       \]
 
-      assuming we choose \( a \) so that \( \Theta(n) + C \leq \frac{a}{4} n \).
+      where the second inequality uses \( \frac{2C}{n} \leq C \) (since \( n \geq 2 \)), and the last inequality holds as long as we choose \( a \) so that \( \Theta(n) + C \leq \frac{a}{4} n \).
 
       Hence, \( T(n) = O(n \log n) \).
     </div>
   </div>
 </section>
+</section>
 
-
-    <p>
-      <b>Space Complexity:</b>
-	  Each call to Quicksort uses only a constant amount of extra space, so the total space complexity
-	  is proportional to the depth of the deepest recursive call.
-      In the best and average cases 
-	  (when the pivot consistently splits the array into two roughly equal halves) the recursive calls
-      in Quicksort form a balanced binary tree. Each call pushes a new frame onto the call stack until a base case (a subarray of
-      size 0 or 1) is reached; at that point the function returns and frames begin popping off the stack. Consequently, the
-      maximum number of simultaneous frames—the call stack depth—equals the height of this recursion tree, 
-	  which should be about \(O(\log n)\), yielding a best-case and average-case space complexity of \(O(\log n)\).
-    </p>
-
-    <p>
-      In the worst case (when the pivot is consistently chosen near the smallest or largest element)
-	  the recursive calls
-      in Quicksort form an unbalanced tree with a tree depth that can grow linearly with n, 
-	  yielding a worst-case space complexity of \(O(n)\).
-    </p>
-  
-  
 </section><section id="variationsimprovements" section-title="Variations/Improvements">
 <h2>Variations/Improvements</h2>
 
